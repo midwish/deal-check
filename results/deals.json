@@ -1,0 +1,230 @@
+{
+  "typical": {
+    "Bagged snacks": {
+      "discount": 0.2057,
+      "extra_sales": 0.6725324007950038,
+      "margin_needed": 0.5426770607688994,
+      "margin_needed_best_case": 0.4724518974988867,
+      "margin_needed_worst_case": 0.6487257341803979,
+      "margin_needed_without_display": null
+    },
+    "Baked sweets": {
+      "discount": 0.2248,
+      "extra_sales": 1.302753318945236,
+      "margin_needed": 0.4107749219053489,
+      "margin_needed_best_case": 0.3370039750466969,
+      "margin_needed_worst_case": 0.5848702456122242,
+      "margin_needed_without_display": 0.5206759678312646
+    },
+    "Bottled juice": {
+      "discount": 0.23050000000000004,
+      "extra_sales": 0.8168088168740599,
+      "margin_needed": 0.5417167692891789,
+      "margin_needed_best_case": 0.43600478437781914,
+      "margin_needed_worst_case": 0.7689643040263703,
+      "margin_needed_without_display": 0.630917085182434
+    },
+    "Bread and buns": {
+      "discount": 0.2663,
+      "extra_sales": 0.4276881089496791,
+      "margin_needed": null,
+      "margin_needed_best_case": 0.7572738731219109,
+      "margin_needed_worst_case": null,
+      "margin_needed_without_display": null
+    },
+    "Breakfast bars": {
+      "discount": 0.28369999999999995,
+      "extra_sales": 1.6265389270519632,
+      "margin_needed": 0.4742689936208954,
+      "margin_needed_best_case": 0.4272732275933373,
+      "margin_needed_worst_case": 0.5460948586315137,
+      "margin_needed_without_display": 0.5537823021569471
+    },
+    "Canned beans": {
+      "discount": 0.22550000000000003,
+      "extra_sales": 0.5119798856332594,
+      "margin_needed": 0.7265419320322233,
+      "margin_needed_best_case": 0.5708158768758806,
+      "margin_needed_worst_case": null,
+      "margin_needed_without_display": null
+    },
+    "Canned fruit": {
+      "discount": 0.20079999999999998,
+      "extra_sales": 0.8505325454131656,
+      "margin_needed": 0.45706860928005555,
+      "margin_needed_best_case": 0.3980535307687893,
+      "margin_needed_worst_case": 0.5491936587226053,
+      "margin_needed_without_display": 0.5626804932280832
+    },
+    "Canned meat": {
+      "discount": 0.15264999999999995,
+      "extra_sales": 0.6357127128139164,
+      "margin_needed": 0.4107970089336211,
+      "margin_needed_best_case": 0.350851632199029,
+      "margin_needed_worst_case": 0.507193704346653,
+      "margin_needed_without_display": 0.5761604163156527
+    },
+    "Canned vegetables": {
+      "discount": 0.3165,
+      "extra_sales": 0.6810443940078732,
+      "margin_needed": 0.8607457937334145,
+      "margin_needed_best_case": 0.630700185586941,
+      "margin_needed_worst_case": null,
+      "margin_needed_without_display": 0.9659351453318612
+    },
+    "Cereal": {
+      "discount": 0.21999999999999997,
+      "extra_sales": 0.8023447895226146,
+      "margin_needed": 0.5211812367328044,
+      "margin_needed_best_case": 0.4552611563656703,
+      "margin_needed_worst_case": 0.621876982747515,
+      "margin_needed_without_display": 0.6152325305884198
+    },
+    "Checkout candy": {
+      "discount": 0.42904999999999993,
+      "extra_sales": 2.5346221909715023,
+      "margin_needed": 0.6206763436896607,
+      "margin_needed_best_case": 0.5835229765924194,
+      "margin_needed_worst_case": 0.6704626953254599,
+      "margin_needed_without_display": 0.6913971828387392
+    },
+    "Cheese": {
+      "discount": 0.24619999999999997,
+      "extra_sales": 0.6907804661793027,
+      "margin_needed": 0.6467217798155761,
+      "margin_needed_best_case": 0.5964307697772389,
+      "margin_needed_worst_case": 0.709848045777711,
+      "margin_needed_without_display": 0.7868134785644255
+    },
+    "Chilled juice": {
+      "discount": 0.19679999999999997,
+      "extra_sales": 0.7891822672502513,
+      "margin_needed": 0.4679533432042539,
+      "margin_needed_best_case": 0.386574930575616,
+      "margin_needed_worst_case": 0.6226717311040697,
+      "margin_needed_without_display": 0.6146924333300318
+    },
+    "Crackers": {
+      "discount": 0.2359,
+      "extra_sales": 0.8361050204453027,
+      "margin_needed": 0.547445128119378,
+      "margin_needed_best_case": 0.4558333786959666,
+      "margin_needed_worst_case": 0.7175375848810841,
+      "margin_needed_without_display": 0.6760988952219135
+    },
+    "Dinner mixes": {
+      "discount": 0.259,
+      "extra_sales": 0.878845315552476,
+      "margin_needed": 0.5870372438891945,
+      "margin_needed_best_case": 0.4801068331532211,
+      "margin_needed_worst_case": 0.8044298351138244,
+      "margin_needed_without_display": 0.6871828390292819
+    },
+    "Dressing and mayo": {
+      "discount": 0.24009999999999998,
+      "extra_sales": 0.8230484037643029,
+      "margin_needed": 0.5631628098994118,
+      "margin_needed_best_case": 0.4709794823887586,
+      "margin_needed_worst_case": 0.7304739068785199,
+      "margin_needed_without_display": 0.7954593994122152
+    },
+    "Frozen dinners": {
+      "discount": 0.1925,
+      "extra_sales": 0.7018945347259451,
+      "margin_needed": 0.49188436507596395,
+      "margin_needed_best_case": 0.41186162324582454,
+      "margin_needed_worst_case": 0.6322694928917432,
+      "margin_needed_without_display": 0.5642336259572447
+    },
+    "Frozen pizza": {
+      "discount": 0.2107,
+      "extra_sales": 1.1943781427880507,
+      "margin_needed": 0.40038488216708135,
+      "margin_needed_best_case": 0.3222009300376054,
+      "margin_needed_worst_case": 0.5995543318083383,
+      "margin_needed_without_display": 0.4407069276864371
+    },
+    "Ice cream": {
+      "discount": 0.3225,
+      "extra_sales": 1.4961281402997448,
+      "margin_needed": 0.5622298070035527,
+      "margin_needed_best_case": 0.5069127398208102,
+      "margin_needed_worst_case": 0.6446862950734982,
+      "margin_needed_without_display": 0.6610718780731469
+    },
+    "Lunch meat": {
+      "discount": 0.21009999999999995,
+      "extra_sales": 0.8676827244065659,
+      "margin_needed": 0.4737948959528724,
+      "margin_needed_best_case": 0.40878325702600865,
+      "margin_needed_worst_case": 0.5792914601775478,
+      "margin_needed_without_display": 0.6309059290209449
+    },
+    "Milk": {
+      "discount": 0.1483,
+      "extra_sales": 0.39141991668797727,
+      "margin_needed": 0.5662980048321548,
+      "margin_needed_best_case": 0.4557700399143407,
+      "margin_needed_worst_case": 0.7708273721081359,
+      "margin_needed_without_display": 0.5623475001942602
+    },
+    "Pasta": {
+      "discount": 0.15969999999999995,
+      "extra_sales": 0.36827229413709195,
+      "margin_needed": 0.6445893563022362,
+      "margin_needed_best_case": 0.4179570216352961,
+      "margin_needed_worst_case": null,
+      "margin_needed_without_display": 0.673801207262874
+    },
+    "Refrigerated dough": {
+      "discount": 0.24619999999999997,
+      "extra_sales": 1.2032972447030184,
+      "margin_needed": 0.46917643903715267,
+      "margin_needed_best_case": 0.4181209210678671,
+      "margin_needed_worst_case": 0.5462753703413807,
+      "margin_needed_without_display": 0.5654171368678073
+    },
+    "Soft drinks": {
+      "discount": 0.1734,
+      "extra_sales": 0.9189009563173232,
+      "margin_needed": 0.37516764235111644,
+      "margin_needed_best_case": 0.34220389119193234,
+      "margin_needed_worst_case": 0.4191920313236945,
+      "margin_needed_without_display": 0.4939844280693452
+    },
+    "Soup": {
+      "discount": 0.16775000000000007,
+      "extra_sales": 0.6687715991117125,
+      "margin_needed": 0.4388401577741146,
+      "margin_needed_best_case": 0.4046870152632009,
+      "margin_needed_worst_case": 0.48173589675738976,
+      "margin_needed_without_display": 0.6702687310330263
+    },
+    "Water and sparkling": {
+      "discount": 0.23260000000000003,
+      "extra_sales": 0.4323281186662,
+      "margin_needed": 0.8583849566658074,
+      "margin_needed_best_case": 0.5864694840557426,
+      "margin_needed_worst_case": null,
+      "margin_needed_without_display": 0.8901911681983063
+    },
+    "Yogurt": {
+      "discount": 0.23965000000000003,
+      "extra_sales": 0.6602555303811541,
+      "margin_needed": 0.6474378561675271,
+      "margin_needed_best_case": 0.552346283388391,
+      "margin_needed_worst_case": 0.8008268225933801,
+      "margin_needed_without_display": 0.6847859132584686
+    }
+  },
+  "real": {
+    "deals": 7721,
+    "share_that_paid_off_by_margin": {
+      "30%": 0.009713767646677892,
+      "40%": 0.05802357207615594,
+      "50%": 0.1767905711695376,
+      "60%": 0.40797824116047143
+    }
+  },
+  "last_week_effect": 0.17077144991569831
+}

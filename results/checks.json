@@ -1,0 +1,113 @@
+{
+  "every_fifth_week": {
+    "weeks_tested": 3583,
+    "average": {
+      "miss": 0.4141599734710231,
+      "miss_on_deals": 0.41885846294356077,
+      "deals_off_by": -0.1382191344274185
+    },
+    "price_only": {
+      "miss": 0.29197262536860447,
+      "miss_on_deals": 0.2825840007076892,
+      "deals_off_by": -0.006190150145712892
+    },
+    "full": {
+      "miss": 0.2745966486844827,
+      "miss_on_deals": 0.2644831534511016,
+      "deals_off_by": -0.006560645712709201
+    },
+    "by_discount": [
+      {
+        "from": 0.1,
+        "to": 0.2,
+        "weeks": 673,
+        "sold": 14814,
+        "predicted": 14675.81444205585,
+        "average_method": 16993.96695032485
+      },
+      {
+        "from": 0.2,
+        "to": 0.3,
+        "weeks": 526,
+        "sold": 17408,
+        "predicted": 17166.141531766254,
+        "average_method": 16752.502183936413
+      },
+      {
+        "from": 0.3,
+        "to": 0.4,
+        "weeks": 305,
+        "sold": 10765,
+        "predicted": 10980.69512793809,
+        "average_method": 7642.432570988123
+      },
+      {
+        "from": 0.4,
+        "to": 0.7,
+        "weeks": 199,
+        "sold": 11789,
+        "predicted": 11608.321198667716,
+        "average_method": 5808.374641402014
+      }
+    ]
+  },
+  "last_twelve_weeks": {
+    "weeks_tested": 4309,
+    "average": {
+      "miss": 0.4521696769602172,
+      "miss_on_deals": 0.4445470241359673,
+      "deals_off_by": -0.14639438506324687
+    },
+    "price_only": {
+      "miss": 0.3280084690201471,
+      "miss_on_deals": 0.3174744410346988,
+      "deals_off_by": -0.010390346229823266
+    },
+    "full": {
+      "miss": 0.2996953109828703,
+      "miss_on_deals": 0.2919033748576766,
+      "deals_off_by": -0.024780780475439412
+    },
+    "by_discount": [
+      {
+        "from": 0.1,
+        "to": 0.2,
+        "weeks": 934,
+        "sold": 22493,
+        "predicted": 21881.398023794998,
+        "average_method": 25425.26972182089
+      },
+      {
+        "from": 0.2,
+        "to": 0.3,
+        "weeks": 585,
+        "sold": 19890,
+        "predicted": 19710.538702663474,
+        "average_method": 18214.397037602943
+      },
+      {
+        "from": 0.3,
+        "to": 0.4,
+        "weeks": 334,
+        "sold": 12989,
+        "predicted": 12005.011116078487,
+        "average_method": 8337.477502381604
+      },
+      {
+        "from": 0.4,
+        "to": 0.7,
+        "weeks": 284,
+        "sold": 14032,
+        "predicted": 14089.097876358275,
+        "average_method": 7256.2855749812115
+      }
+    ]
+  },
+  "made_up_sales": {
+    "truth": -2.0,
+    "tries": 540,
+    "full_model_average": -1.9959258847905663,
+    "price_only_average": -2.723289892589456,
+    "truth_inside_95_range": 0.9444444444444444
+  }
+}

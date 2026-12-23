@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal Check</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f3f4f6; --surface: #ffffff; --text: #191919; --muted: #666666; --line: #e3e5e8;
+  --blue: #257de0; --band: #cce3fd; --bad: #dc3c3d; --good: #0aac23;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page: #101112; --surface: #191919; --text: #efefef; --muted: #9c9c9c; --line: #303234; --blue: #338ced; --band: #0e3d7e; }
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 920px; padding: 28px 20px 56px; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+h1 { margin: 0; font-size: 26px; line-height: 1.2; }
+h2 { margin: 0; font-size: 22px; line-height: 1.3; }
+h3 { margin: 26px 0 0; font-size: 16px; }
+p { margin: 6px 0 0; max-width: 70ch; }
+.muted { color: var(--muted); }
+.panel { margin-top: 18px; padding: 22px; background: var(--surface); border-radius: 10px; }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px 28px; align-items: end; }
+label { display: block; font-size: 15px; }
+label b { float: right; font-variant-numeric: tabular-nums; }
+select, input[type=range] { width: 100%; margin: 6px 0 0; font: inherit; }
+select { padding: 8px 10px; border: 1px solid var(--muted); border-radius: 6px; background: var(--surface); color: var(--text); }
+input[type=range] { height: 28px; accent-color: var(--blue); }
+.check { display: flex; gap: 8px; align-items: center; padding-bottom: 6px; }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.dot { display: inline-block; width: 12px; height: 12px; margin-right: 9px; border-radius: 50%; }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px 28px; margin: 18px 0 0; }
+dt { color: var(--muted); font-size: 14px; }
+dd { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+dd small { display: block; color: var(--muted); font-size: 14px; font-weight: 400; }
+svg { display: block; width: 100%; height: auto; margin-top: 10px; touch-action: pan-y; }
+svg text { fill: var(--muted); font-size: 12.5px; }
+.grid { stroke: var(--line); }
+.zero { stroke: var(--muted); }
+.cross { stroke: var(--muted); stroke-dasharray: 3 3; }
+.curve { fill: none; stroke: var(--blue); stroke-width: 2.5; }
+.range { fill: var(--band); opacity: 0.75; }
+.mark { fill: var(--blue); stroke: var(--surface); stroke-width: 2; }
+#reading { min-height: 1.5em; font-size: 15px; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { body { padding: 18px 12px 40px; } .panel { padding: 16px; } svg text { font-size: 21px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Deal Check</h1>
+  <p class="muted">Will a discount earn more than it costs? Based on a year of real grocery sales.</p>
+</header>
+<section class="panel controls">
+  <label>Category <select id="category"></select></label>
+  <label>Discount <b id="discountText"></b><input id="discount" type="range" min="5" max="50" step="1"></label>
+  <label>Your margin at full price <b id="marginText"></b><input id="margin" type="range" min="10" max="80" step="1" value="40"></label>
+  <label class="check"><input id="support" type="checkbox" checked> With a typical display and ad</label>
+</section>
+<section class="panel">
+  <div aria-live="polite">
+    <h2 id="verdict"></h2>
+    <p id="why"></p>
+  </div>
+  <dl>
+    <div><dt>Extra units sold</dt><dd id="extra"></dd></div>
+    <div><dt>Change in profit</dt><dd id="profit"></dd></div>
+    <div><dt>Margin needed to break even</dt><dd id="needed"></dd></div>
+  </dl>
+  <h3>Change in profit at each discount</h3>
+  <p id="reading" class="muted"></p>
+  <svg id="chart" viewBox="0 0 760 290" role="img"></svg>
+</section>
+<p class="muted" style="margin-top:16px;font-size:14px">Ranges are 95% ranges. Profit counts one deal week plus the small dip the week after. It leaves out what the display and ad cost, and assumes you pay for the whole discount. A one-week deal is not the same as a lasting price cut.</p>
+<script>
+// The same math as deals.py. A test runs both and checks that they agree.
+
+function extraSales(discount, sensitivity, support) {
+  return (1 - discount) ** sensitivity * (1 + support) - 1;
+}
+
+function borrowedSales(discount, lastWeekEffect) {
+  return Math.max(0, 1 - (1 - discount) ** lastWeekEffect);
+}
+
+function profitChange(discount, margin, extra, borrowed) {
+  const during = (margin - discount) * (1 + extra);
+  const after = -margin * borrowed;
+  return (during + after - margin) / margin;
+}
+
+function marginNeeded(discount, extra, borrowed) {
+  if (extra <= borrowed) {
+    return null;
+  }
+  const needed = (discount * (1 + extra)) / (extra - borrowed);
+  return needed >= 1 ? null : needed;
+}
+
+const DATA = {"last_week_effect": 0.1708, "categories": {"Bagged snacks": {"middle": -0.997, "strong": -1.41, "weak": -0.584, "support": 0.3295, "typical": 21, "deepest": 35}, "Baked sweets": {"middle": -2.383, "strong": -3.59, "weak": -1.176, "support": 0.2551, "typical": 22, "deepest": 32}, "Bottled juice": {"middle": -1.899, "strong": -2.654, "weak": -1.143, "support": 0.1047, "typical": 23, "deepest": 34}, "Bread and buns": {"middle": -0.756, "strong": -1.168, "weak": -0.345, "support": 0.1296, "typical": 27, "deepest": 46}, "Breakfast bars": {"middle": -2.314, "strong": -2.85, "weak": -1.778, "support": 0.2138, "typical": 28, "deepest": 40}, "Canned beans": {"middle": -1.131, "strong": -1.643, "weak": -0.618, "support": 0.1326, "typical": 23, "deepest": 55}, "Canned fruit": {"middle": -2.134, "strong": -2.685, "weak": -1.583, "support": 0.1471, "typical": 20, "deepest": 32}, "Canned meat": {"middle": -2.024, "strong": -2.667, "weak": -1.381, "support": 0.1697, "typical": 15, "deepest": 30}, "Canned vegetables": {"middle": -1.204, "strong": -1.83, "weak": -0.577, "support": 0.0633, "typical": 32, "deepest": 48}, "Cereal": {"middle": -1.945, "strong": -2.395, "weak": -1.495, "support": 0.1117, "typical": 22, "deepest": 48}, "Checkout candy": {"middle": -1.885, "strong": -2.159, "weak": -1.61, "support": 0.229, "typical": 43, "deepest": 58}, "Cheese": {"middle": -1.491, "strong": -1.679, "weak": -1.302, "support": 0.1094, "typical": 25, "deepest": 47}, "Chilled juice": {"middle": -1.925, "strong": -2.682, "weak": -1.169, "support": 0.1733, "typical": 20, "deepest": 49}, "Crackers": {"middle": -1.758, "strong": -2.372, "weak": -1.145, "support": 0.1441, "typical": 24, "deepest": 42}, "Dinner mixes": {"middle": -1.741, "strong": -2.386, "weak": -1.095, "support": 0.1151, "typical": 26, "deepest": 44}, "Dressing and mayo": {"middle": -1.472, "strong": -2.044, "weak": -0.899, "support": 0.217, "typical": 24, "deepest": 50}, "Frozen dinners": {"middle": -2.116, "strong": -2.741, "weak": -1.492, "support": 0.0824, "typical": 19, "deepest": 47}, "Frozen pizza": {"middle": -2.912, "strong": -4.24, "weak": -1.585, "support": 0.1016, "typical": 21, "deepest": 27}, "Ice cream": {"middle": -1.879, "strong": -2.286, "weak": -1.471, "support": 0.2011, "typical": 32, "deepest": 48}, "Lunch meat": {"middle": -1.881, "strong": -2.456, "weak": -1.307, "support": 0.1984, "typical": 21, "deepest": 37}, "Milk": {"middle": -2.073, "strong": -2.634, "weak": -1.513, "support": -0.0025, "typical": 15, "deepest": 25}, "Pasta": {"middle": -1.721, "strong": -2.851, "weak": -0.59, "support": 0.0143, "typical": 16, "deepest": 43}, "Refrigerated dough": {"middle": -2.186, "strong": -2.698, "weak": -1.673, "support": 0.1879, "typical": 25, "deepest": 46}, "Soft drinks": {"middle": -2.436, "strong": -2.89, "weak": -1.982, "support": 0.2067, "typical": 17, "deepest": 45}, "Soup": {"middle": -1.734, "strong": -2.026, "weak": -1.442, "support": 0.2137, "typical": 17, "deepest": 39}, "Water and sparkling": {"middle": -1.307, "strong": -2.022, "weak": -0.593, "support": 0.0133, "typical": 23, "deepest": 32}, "Yogurt": {"middle": -1.735, "strong": -2.125, "weak": -1.346, "support": 0.0321, "typical": 24, "deepest": 36}}};
+const byId = (id) => document.getElementById(id);
+const percent = (value) => Math.round(value * 100) + "%";
+const signed = (value) => (Math.round(value * 100) > 0 ? "+" : Math.round(value * 100) < 0 ? "\u2212" : "") + Math.abs(Math.round(value * 100)) + "%";
+
+// Work out one deal three ways: the best estimate, and both ends of its 95% range.
+function check(found, discount, margin, withSupport) {
+  const support = withSupport ? found.support : 0;
+  const borrowed = borrowedSales(discount, DATA.last_week_effect);
+  const answer = {};
+  for (const name of ["middle", "strong", "weak"]) {
+    const extra = extraSales(discount, found[name], support);
+    answer[name] = {
+      extra: extra,
+      profit: profitChange(discount, margin, extra, borrowed),
+      needed: marginNeeded(discount, extra, borrowed),
+    };
+  }
+  return answer;
+}
+
+function showNeeded(value) {
+  return value === null ? "over 100%" : percent(value);
+}
+
+function update() {
+  const name = byId("category").value;
+  const found = DATA.categories[name];
+  byId("discount").max = found.deepest;
+  const discount = byId("discount").value / 100;
+  const margin = byId("margin").value / 100;
+  const withSupport = byId("support").checked;
+  const answer = check(found, discount, margin, withSupport);
+  byId("discountText").textContent = percent(discount);
+  byId("marginText").textContent = percent(margin);
+
+  let verdict = "It could go either way";
+  let color = "var(--muted)";
+  if (answer.weak.profit > 0) {
+    verdict = "This deal should pay for itself";
+    color = "var(--good)";
+  } else if (answer.strong.profit < 0) {
+    verdict = "This deal loses money";
+    color = "var(--bad)";
+  }
+  byId("verdict").innerHTML = '<span class="dot" style="background:' + color + '"></span>' + verdict;
+  const extraText = Math.round(answer.middle.extra * 100) + "% more units";
+  byId("why").textContent = "Each unit earns " + percent(Math.max(0, (margin - discount) / margin)) + " of its usual profit" +
+    (margin <= discount ? " or less" : "") + ", and the deal sells about " + extraText + ".";
+  byId("extra").innerHTML = signed(answer.middle.extra) + "<small>" + signed(answer.weak.extra) + " to " + signed(answer.strong.extra) + "</small>";
+  byId("profit").innerHTML = signed(answer.middle.profit) + "<small>" + signed(answer.weak.profit) + " to " + signed(answer.strong.profit) + "</small>";
+  byId("needed").innerHTML = showNeeded(answer.middle.needed) + "<small>" + showNeeded(answer.strong.needed) + " to " + showNeeded(answer.weak.needed) + "</small>";
+  draw(found, discount, margin, withSupport, name);
+}
+
+const LEFT = 62, RIGHT = 748, TOP = 12, BOTTOM = 252;
+let hovered = null;
+
+function draw(found, discount, margin, withSupport, name) {
+  const points = [];
+  let lowest = 0, highest = 0;
+  for (let step = 0; step <= found.deepest; step++) {
+    const answer = check(found, step / 100, margin, withSupport && step > 0);
+    points.push({ step: step, middle: answer.middle.profit, weak: answer.weak.profit, strong: answer.strong.profit });
+    lowest = Math.min(lowest, answer.middle.profit, answer.weak.profit);
+    highest = Math.max(highest, answer.middle.profit, answer.strong.profit);
+  }
+  lowest = Math.max(lowest, -3);
+  highest = Math.min(highest, 3);
+  const steps = [0.1, 0.25, 0.5, 1];
+  let gap = 1;
+  for (const size of steps) {
+    if ((highest - lowest) / size <= 5) { gap = size; break; }
+  }
+  const bottom = Math.floor(lowest / gap - 0.001) * gap;
+  const top = Math.max(gap, Math.ceil(highest / gap + 0.001) * gap);
+  const x = (step) => LEFT + (step / found.deepest) * (RIGHT - LEFT);
+  const y = (value) => BOTTOM - ((Math.min(top, Math.max(bottom, value)) - bottom) / (top - bottom)) * (BOTTOM - TOP);
+
+  let parts = "";
+  for (let value = bottom; value <= top + 0.001; value += gap) {
+    const isZero = Math.abs(value) < 0.001;
+    parts += '<line class="' + (isZero ? "zero" : "grid") + '" x1="' + LEFT + '" x2="' + RIGHT + '" y1="' + y(value) + '" y2="' + y(value) + '"/>';
+    parts += '<text x="' + (LEFT - 8) + '" y="' + (y(value) + 4) + '" text-anchor="end">' + (isZero ? "0%" : signed(value)) + "</text>";
+  }
+  for (let step = 0; step <= found.deepest; step += 10) {
+    parts += '<text x="' + x(step) + '" y="' + (BOTTOM + 26) + '" text-anchor="' + (step === 0 ? "start" : "middle") + '">' + step + "% off</text>";
+  }
+  let line = "", upper = "", lower = "";
+  for (const point of points.slice(1)) {
+    const start = line === "" ? "M" : "L";
+    line += start + x(point.step) + " " + y(point.middle);
+    upper += (upper === "" ? "M" : "L") + x(point.step) + " " + y(point.strong);
+    lower = "L" + x(point.step) + " " + y(point.weak) + lower;
+  }
+  parts += '<path class="range" d="' + upper + lower + 'Z"/><path class="curve" d="' + line + '"/>';
+  const shown = hovered === null ? Math.round(discount * 100) : Math.min(found.deepest, Math.max(1, hovered));
+  const point = points[shown];
+  parts += '<line class="cross" x1="' + x(shown) + '" x2="' + x(shown) + '" y1="' + TOP + '" y2="' + BOTTOM + '"/>';
+  parts += '<circle class="mark" r="6" cx="' + x(shown) + '" cy="' + y(point.middle) + '"/>';
+  byId("chart").innerHTML = parts;
+  byId("chart").setAttribute("aria-label", "Change in profit for " + name + " at discounts from 1% to " + found.deepest + "%");
+  byId("reading").textContent = shown + "% off: " + signed(point.middle) + " (" + signed(point.weak) + " to " + signed(point.strong) + ")";
+}
+
+byId("chart").addEventListener("pointermove", (event) => {
+  const box = byId("chart").getBoundingClientRect();
+  const place = ((event.clientX - box.left) / box.width) * 760;
+  const deepest = DATA.categories[byId("category").value].deepest;
+  hovered = Math.round(((place - LEFT) / (RIGHT - LEFT)) * deepest);
+  update();
+});
+byId("chart").addEventListener("pointerleave", () => { hovered = null; update(); });
+
+for (const name of Object.keys(DATA.categories)) {
+  byId("category").add(new Option(name, name));
+}
+byId("category").value = "Soft drinks";
+byId("discount").value = DATA.categories["Soft drinks"].typical;
+byId("category").addEventListener("change", () => {
+  const found = DATA.categories[byId("category").value];
+  byId("discount").max = found.deepest;
+  byId("discount").value = found.typical;
+  update();
+});
+for (const id of ["discount", "margin", "support"]) {
+  byId(id).addEventListener("input", update);
+}
+update();
+</script>
+</body>
+</html>
